@@ -8,7 +8,7 @@ const Todo = ({ task, index, taskList, setTaskList }) => {
   const [, drag] = useDrag(() => ({
     type: "todo",
     item: {
-      id: index,
+      id: task.id,
       projectName: task.projectName,
       taskDescription: task.taskDescription,
       timestamp: task.timestamp,
@@ -48,9 +48,7 @@ const Todo = ({ task, index, taskList, setTaskList }) => {
     let taskIndex = taskList.indexOf(task);
 
     taskList.splice(taskIndex, 1, {
-      projectName: task.projectName,
-      taskDescription: task.taskDescription,
-      timestamp: task.timestamp,
+      ...task,
       duration: time,
     });
 

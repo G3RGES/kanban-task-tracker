@@ -14,6 +14,7 @@ const AddTask = ({ taskList }) => {
       let timestamp = new Date();
       let tempList = taskList;
       tempList.push({
+        id: globalThis.crypto.randomUUID(),
         projectName,
         taskDescription,
         timestamp: timestamp,

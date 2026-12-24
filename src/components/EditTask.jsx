@@ -1,24 +1,20 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const EditTask = ({ task, taskList }) => {
   const [editModal, setEditModal] = useState(false);
-  const [projectName, setProjectName] = useState("");
-  const [taskDescription, setTaskDescription] = useState("");
-
-  useEffect(() => {
-    setProjectName(task.projectName);
-    setTaskDescription(task.taskDescription);
-  }, [task.projectName, task.taskDescription]);
+  const [projectName, setProjectName] = useState(task.projectName);
+  const [taskDescription, setTaskDescription] = useState(
+    task.taskDescription
+  );
 
   const handleUpdate = (e) => {
     e.preventDefault();
 
     let taskIndex = taskList.indexOf(task);
     taskList.splice(taskIndex, 1, {
+      ...task,
       projectName: projectName,
       taskDescription: taskDescription,
-      timestamp: task.timestamp,
-      duration: task.duration,
     });
 
     localStorage.setItem("taskList", JSON.stringify(taskList));

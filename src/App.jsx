@@ -1,34 +1,25 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import AddTask from "./components/AddTask";
 import Todo from "./components/Todo";
 import { useDrop } from "react-dnd";
 
+const loadTaskList = () => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem("taskList") ?? "[]");
+    if (!Array.isArray(parsed)) return [];
+    // Older saved tasks have no id; assign a stable one for React keys/drag.
+    return parsed.map((task, index) => ({
+      ...task,
+      id: task.id ?? `${task.timestamp}-${index}`,
+    }));
+  } catch {
+    return [];
+  }
+};
+
 function App() {
-  const [taskList, setTaskList] = useState([]);
+  const [taskList, setTaskList] = useState(loadTaskList);
   const [completed, setCompleted] = useState([]);
-
-  useEffect(() => {
-    let array = localStorage.getItem("taskList");
-
-    if (array) {
-      setTaskList(JSON.parse(array));
-    }
-  }, []);
-
-  const [, drop] = useDrop(() => ({
-    accept: "todo",
-    drop: (item) =>
-      addToCompleted(
-        item.id,
-        item.projectName,
-        item.taskDescription,
-        item.timestamp,
-        item.duration
-      ),
-    collect: (monitor) => ({
-      isOver: !!monitor.isOver(),
-    }),
-  }));
 
   const addToCompleted = (
     id,
@@ -40,9 +31,27 @@ function App() {
     const moveTask = taskList.filter((task) => id === task.id);
     setCompleted((completed) => [
       ...completed,
-      { moveTask, projectName, taskDescription, timestamp, duration },
+      { id, moveTask, projectName, taskDescription, timestamp, duration },
     ]);
   };
+
+  const [, drop] = useDrop(
+    () => ({
+      accept: "todo",
+      drop: (item) =>
+        addToCompleted(
+          item.id,
+          item.projectName,
+          item.taskDescription,
+          item.timestamp,
+          item.duration
+        ),
+      collect: (monitor) => ({
+        isOver: !!monitor.isOver(),
+      }),
+    }),
+    [taskList]
+  );
 
   return (
     <>
@@ -67,8 +76,7 @@ function App() {
           <div className="ml-6 flex flex-col-reverse">
             {taskList.map((task, idx) => (
               <Todo
-                // key={new Date().getMilliseconds().toPrecision() + Math.random()}
-                key={idx}
+                key={task.id}
                 task={task}
                 index={idx}
                 taskList={taskList}
@@ -87,8 +95,7 @@ function App() {
           </h2>
           {completed.map((task, idx) => (
             <Todo
-              // key={new Date().getMilliseconds().toPrecision() + Math.random()}
-              key={idx}
+              key={task.id}
               task={task}
               index={idx}
               taskList={taskList}
