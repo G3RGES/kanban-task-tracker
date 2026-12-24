@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import EditTask from "./EditTask";
 import { useDrag } from "react-dnd";
 
 const Todo = ({ task, index, taskList, setTaskList }) => {
   const [time, setTime] = useState(task.duration);
   const [running, setRunning] = useState(false);
-  const [{ isDragging }, drag] = useDrag(() => ({
+  const [, drag] = useDrag(() => ({
     type: "todo",
     item: {
       id: index,
@@ -32,7 +32,7 @@ const Todo = ({ task, index, taskList, setTaskList }) => {
     return () => clearInterval(interval);
   }, [running]);
 
-  const handleDelete = (itemID) => {
+  const handleDelete = () => {
     let removeIndex = taskList.indexOf(task);
     taskList.splice(removeIndex, 1);
     // setTaskList((currentTasks) =>
