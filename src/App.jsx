@@ -17,40 +17,56 @@ const loadTaskList = () => {
   }
 };
 
+const loadCompletedList = () => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem("completedList") ?? "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
 function App() {
   const [taskList, setTaskList] = useState(loadTaskList);
-  const [completed, setCompleted] = useState([]);
+  const [completed, setCompleted] = useState(loadCompletedList);
 
-  const addToCompleted = (
-    id,
-    projectName,
-    taskDescription,
-    timestamp,
-    duration
-  ) => {
-    const moveTask = taskList.filter((task) => id === task.id);
-    setCompleted((completed) => [
+  const addToCompleted = (item) => {
+    // Move, don't copy: remove from To Do (state + localStorage),
+    // add once to Completed (state + localStorage).
+    if (completed.some((task) => task.id === item.id)) return;
+    const remaining = taskList.filter((task) => task.id !== item.id);
+    if (remaining.length === taskList.length) return;
+    const nextCompleted = [
       ...completed,
-      { id, moveTask, projectName, taskDescription, timestamp, duration },
-    ]);
+      {
+        id: item.id,
+        projectName: item.projectName,
+        taskDescription: item.taskDescription,
+        timestamp: item.timestamp,
+        duration: item.duration,
+      },
+    ];
+    setTaskList(remaining);
+    setCompleted(nextCompleted);
+    localStorage.setItem("taskList", JSON.stringify(remaining));
+    localStorage.setItem("completedList", JSON.stringify(nextCompleted));
+  };
+
+  const deleteCompleted = (id) => {
+    const nextCompleted = completed.filter((task) => task.id !== id);
+    setCompleted(nextCompleted);
+    localStorage.setItem("completedList", JSON.stringify(nextCompleted));
   };
 
   const [, drop] = useDrop(
     () => ({
       accept: "todo",
-      drop: (item) =>
-        addToCompleted(
-          item.id,
-          item.projectName,
-          item.taskDescription,
-          item.timestamp,
-          item.duration
-        ),
+      drop: (item) => addToCompleted(item),
       collect: (monitor) => ({
         isOver: !!monitor.isOver(),
       }),
     }),
-    [taskList]
+    [taskList, completed]
   );
 
   return (
@@ -100,6 +116,8 @@ function App() {
               index={idx}
               taskList={taskList}
               setTaskList={setTaskList}
+              isCompleted
+              onDelete={deleteCompleted}
             />
           ))}
         </div>

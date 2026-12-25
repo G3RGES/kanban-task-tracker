@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import EditTask from "./EditTask";
 import { useDrag } from "react-dnd";
 
-const Todo = ({ task, index, taskList, setTaskList }) => {
+const Todo = ({ task, index, taskList, setTaskList, isCompleted = false, onDelete }) => {
   const [time, setTime] = useState(task.duration);
   const [running, setRunning] = useState(false);
   const [, drag] = useDrag(() => ({
@@ -17,7 +17,7 @@ const Todo = ({ task, index, taskList, setTaskList }) => {
     collect: (monitor) => ({
       isDragging: !!monitor.isDragging(),
     }),
-  }));
+  }), [task]);
 
   useEffect(() => {
     let interval;
@@ -33,6 +33,10 @@ const Todo = ({ task, index, taskList, setTaskList }) => {
   }, [running]);
 
   const handleDelete = () => {
+    if (onDelete) {
+      onDelete(task.id);
+      return;
+    }
     let removeIndex = taskList.indexOf(task);
     taskList.splice(removeIndex, 1);
     // setTaskList((currentTasks) =>
@@ -66,12 +70,14 @@ const Todo = ({ task, index, taskList, setTaskList }) => {
         <div className="w-full flex flex-row justify-between items-center">
           <p className="font-semibold text-xl ">{task.projectName}</p>
 
-          <EditTask
-            task={task}
-            index={index}
-            taskList={taskList}
-            setTaskList={setTaskList}
-          />
+          {!isCompleted && (
+            <EditTask
+              task={task}
+              index={index}
+              taskList={taskList}
+              setTaskList={setTaskList}
+            />
+          )}
         </div>
         <p className="text-lg py-2 ">{task.taskDescription}</p>
 
